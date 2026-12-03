@@ -35,7 +35,7 @@
                 android:paddingHorizontal="6dp"
                 android:text="@string/all_messages"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp"
+                android:textSize="17sp"
                 android:textStyle="bold"
                 android:shadowColor="#F0000000"
                 android:shadowRadius="3" />

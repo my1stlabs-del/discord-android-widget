@@ -61,7 +61,8 @@ class SettingsActivity : Activity() {
             val previous = settingsStore.read(widgetId)
             draft = if (savedInstanceState == null) previous else WidgetSettings(
                 savedInstanceState.getString("channel", previous.channel),
-                savedInstanceState.getInt("transparency", previous.transparency)
+                savedInstanceState.getInt("transparency", previous.transparency),
+                savedInstanceState.getInt("body_size", previous.bodySizeSp)
             )
             showWidgetSettings()
         }
@@ -78,6 +79,7 @@ class SettingsActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("channel", draft.channel)
         outState.putInt("transparency", draft.transparency)
+        outState.putInt("body_size", draft.bodySizeSp)
         super.onSaveInstanceState(outState)
     }
 
@@ -112,43 +114,52 @@ class SettingsActivity : Activity() {
         }
         content.addView(channel)
 
-        val opacity = hint(R.string.opacity)
-        content.addView(opacity)
-        val slider = SeekBar(this).apply {
-            max = 100
-            progress = draft.transparency
-        }
-        opacity.labelFor = View.generateViewId().also { slider.id = it }
-        content.addView(slider)
-        content.addView(hint(R.string.preview))
-
         val preview = TextView(this).apply {
             setText(R.string.preview_message)
-            textSize = 16f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
             setShadowLayer(3f, 0f, 0f, Color.BLACK)
             background = getDrawable(R.drawable.widget_background)?.mutate()
         }
-        content.addView(preview)
 
-        fun updatePreview() {
-            opacity.text = getString(R.string.opacity, draft.transparency)
+        addSlider(R.string.opacity, 0..100, draft.transparency) { transparency ->
+            draft = draft.copy(transparency = transparency)
             preview.background?.alpha = draft.backgroundAlpha
+        }
+        addSlider(R.string.body_size, BODY_SIZE_RANGE_SP, draft.bodySizeSp) { size ->
+            draft = draft.copy(bodySizeSp = size)
+            preview.textSize = size.toFloat()
+        }
+        content.addView(hint(R.string.preview))
+        content.addView(preview)
+        addButton(R.string.save_widget) { applySettings(draft) }
+        addAccessControls()
+    }
+
+    private fun addSlider(label: Int, range: IntRange, value: Int, onChange: (Int) -> Unit) {
+        val slider = SeekBar(this).apply {
+            id = View.generateViewId()
+            max = range.last - range.first
+            progress = value - range.first
+        }
+        val valueLabel = hint(label).apply { labelFor = slider.id }
+        content.addView(valueLabel)
+        content.addView(slider)
+
+        fun update(value: Int) {
+            valueLabel.text = getString(label, value)
+            onChange(value)
         }
 
         slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                draft = draft.copy(transparency = progress)
-                updatePreview()
+                update(range.first + progress)
             }
             override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
             override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
         })
-        updatePreview()
-        addButton(R.string.save_widget) { applySettings(draft) }
-        addAccessControls()
+        update(value)
     }
 
     private fun showChannelPicker(

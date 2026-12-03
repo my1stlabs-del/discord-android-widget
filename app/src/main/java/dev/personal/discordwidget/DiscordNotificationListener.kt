@@ -5,6 +5,8 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import java.util.concurrent.Executors
 
+internal const val DISCORD_PACKAGE = "com.discord"
+
 class DiscordNotificationListener : NotificationListenerService() {
     private val worker = Executors.newSingleThreadExecutor()
 
@@ -13,7 +15,7 @@ class DiscordNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(notification: StatusBarNotification) {
-        if (notification.packageName != "com.discord") return
+        if (notification.packageName != DISCORD_PACKAGE) return
         worker.execute {
             val messages = DiscordNotificationParser.read(notification)
             if (MessageStore.get(applicationContext).add(messages)) {

@@ -23,4 +23,5 @@
     <string name="preview_message">이렇게 메시지 본문이 표시됩니다.</string>
     <string name="channel_dropdown">%1$s ▾</string>
     <string name="settings_icon" translatable="false">⚙</string>
+    <string name="body_size">본문 글자 크기 %1$d sp</string>
 </resources>

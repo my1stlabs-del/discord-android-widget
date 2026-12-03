@@ -7,7 +7,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.text.format.DateFormat
+import android.util.TypedValue
 import android.widget.RemoteViews
 import java.util.Date
 
@@ -43,18 +47,27 @@ class DiscordWidget : AppWidgetProvider() {
             val timeFormat = DateFormat.getTimeFormat(context)
             val collection = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true)
 
+            val launchIntent = context.packageManager.getLaunchIntentForPackage(DISCORD_PACKAGE)
+            val metadataSize = (settings.bodySizeSp - 3).coerceAtLeast(11).toFloat()
             for (message in messages) {
                 val row = RemoteViews(context.packageName, R.layout.message_row)
                 val sender = message.sender.ifBlank { context.getString(R.string.unknown_sender) }
                 val byline = if (settings.channel == ALL_CHANNELS) {
-                    "${context.channelLabel(message.channel)} · $sender"
+                    val channelName = context.channelLabel(message.channel)
+                    SpannableString("$channelName · $sender").apply {
+                        setSpan(RelativeSizeSpan(1.18f), 0, channelName.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
                 } else {
                     sender
                 }
                 row.setTextViewText(R.id.byline, byline)
                 row.setTextViewText(R.id.time, timeFormat.format(Date(message.timestamp)))
                 row.setTextViewText(R.id.body, message.body)
+                row.setTextViewTextSize(R.id.body, TypedValue.COMPLEX_UNIT_SP, settings.bodySizeSp.toFloat())
+                row.setTextViewTextSize(R.id.byline, TypedValue.COMPLEX_UNIT_SP, metadataSize)
+                row.setTextViewTextSize(R.id.time, TypedValue.COMPLEX_UNIT_SP, metadataSize)
                 row.setInt(R.id.body, "setMaxLines", if (width < 160) 1 else 4)
+                if (launchIntent != null) row.setOnClickFillInIntent(R.id.message_row, Intent())
                 collection.addItem(message.id, row)
             }
 
@@ -62,6 +75,10 @@ class DiscordWidget : AppWidgetProvider() {
             views.setInt(R.id.surface, "setImageAlpha", settings.backgroundAlpha)
             views.setTextViewText(R.id.channel, context.getString(R.string.channel_dropdown, context.channelLabel(settings.channel)))
             views.setRemoteAdapter(R.id.messages, collection.build())
+            if (launchIntent != null) {
+                val openDiscord = PendingIntent.getActivity(context, 0, launchIntent, PendingIntent.FLAG_IMMUTABLE)
+                views.setPendingIntentTemplate(R.id.messages, openDiscord)
+            }
             views.setEmptyView(R.id.messages, R.id.empty)
             views.setTextViewText(
                 R.id.empty,
