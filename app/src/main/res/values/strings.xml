@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">디스코드 위젯</string>
+    <string name="widget_description">홈 화면에서 디스코드 알림을 채널별로 확인합니다.</string>
+    <string name="all_messages">전체 최신</string>
+    <string name="unknown_channel">채널 미확인</string>
+    <string name="unknown_sender">디스코드</string>
+    <string name="choose_channel">채널 선택</string>
+    <string name="widget_settings">위젯 설정</string>
+    <string name="no_messages">수신한 메시지가 없습니다.</string>
+    <string name="access_required">알림 접근을 허용해 주세요.</string>
+    <string name="open_access">알림 접근 설정</string>
+    <string name="access_enabled">디스코드 알림을 받을 수 있습니다.</string>
+    <string name="access_disabled">알림 접근을 허용하면 디스코드 메시지가 위젯에 표시됩니다.</string>
+    <string name="home_help">홈 화면을 길게 누르고 위젯 메뉴에서 디스코드 위젯을 추가하세요. 알림에서 확인된 채널을 위젯마다 선택할 수 있습니다.</string>
+    <string name="opacity">배경 투명도 %1$d%%</string>
+    <string name="save_widget">위젯에 적용</string>
+    <string name="visible_channels">표시할 채널</string>
+    <string name="no_channels">알림을 수신하면 채널이 여기에 나타납니다.</string>
+    <string name="clear_messages">저장한 메시지 지우기</string>
+    <string name="clear_confirmation">이 기기에 저장한 메시지를 모두 지울까요?</string>
+    <string name="clear">지우기</string>
+    <string name="preview">미리보기</string>
+    <string name="preview_message">이렇게 메시지 본문이 표시됩니다.</string>
+    <string name="channel_dropdown">%1$s ▾</string>
+    <string name="settings_icon" translatable="false">⚙</string>
+</resources>
